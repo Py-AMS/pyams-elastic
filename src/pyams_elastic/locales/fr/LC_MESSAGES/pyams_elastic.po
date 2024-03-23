@@ -23,9 +23,9 @@ msgstr "Hôtes"
 msgid ""
 "Newline separated list of Elasticsearch servers URLs, including protocol"
 msgstr ""
-"Liste des adresses des serveurs Elasticsearch ; vous pouvez indiquer un serveur "
-"par ligne, sous forme simplifiée (hostname:port) ou complète (https://"
-"username:password@hostname:port)"
+"Liste des adresses des serveurs Elasticsearch ; vous pouvez indiquer un "
+"serveur par ligne, sous forme simplifiée (hostname:port) ou complète "
+"(https://username:password@hostname:port)"
 
 #: src/pyams_elastic/interfaces.py:34
 msgid "Cloud ID"
@@ -53,7 +53,9 @@ msgstr "Authentification basique"
 
 #: src/pyams_elastic/interfaces.py:49
 msgid "Username and password used for basic authentication, separated by ':'"
-msgstr "Code utilisateur et mot de passe utilisés pour l'authentification basique, séparés par ':'"
+msgstr ""
+"Code utilisateur et mot de passe utilisés pour l'authentification basique, "
+"séparés par ':'"
 
 #: src/pyams_elastic/interfaces.py:53
 msgid "Bearer authentication"
