@@ -122,8 +122,8 @@ class TestElasticTask(TestCase):
 
         report.seek(0)
         output = report.getvalue()
-        self.assertIn("expected results: 8", output)
-        self.assertIn("query results: 1", output)
+        self.assertIn("Expected results: 8", output)
+        self.assertIn("Query results: 1", output)
         report.close()
 
         # check for undefined results
