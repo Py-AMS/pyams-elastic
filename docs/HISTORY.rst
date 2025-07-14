@@ -1,6 +1,10 @@
 Changelog
 =========
 
+2.1.1
+-----
+ - updated tests
+
 2.1.0
 -----
  - added support for PyAMS_scheduler pipeline tasks
