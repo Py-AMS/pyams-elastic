@@ -1,6 +1,14 @@
 Changelog
 =========
 
+2.1.0
+-----
+ - added support for PyAMS_scheduler pipeline tasks
+
+2.0.4
+-----
+ - removed empty module
+
 2.0.3
 -----
  - updated client API key configuration to handle base64 encoded keys and

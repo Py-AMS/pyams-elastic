@@ -23,12 +23,12 @@ DOCS = os.path.join(os.path.dirname(__file__),
 README = os.path.join(DOCS, 'README.rst')
 HISTORY = os.path.join(DOCS, 'HISTORY.rst')
 
-version = '2.0.3'
+version = '2.1.0'
 long_description = open(README).read() + '\n\n' + open(HISTORY).read()
 
 tests_require = [
     'sqlalchemy',
-    'pyams_scheduler >= 2.3.0',
+    'pyams_scheduler >= 2.7.0',
     'pyams_zmi',
     'pyramid_tm',
     'pyramid_zcml',
@@ -70,8 +70,7 @@ setup(name='pyams_elastic',
           'elasticsearch',
           'elasticsearch_dsl',
           'persistent',
-
-          'pyams_utils >= 1.15.0',
+          'pyams_utils >= 2.7.6',
           'pyramid',
           'transaction',
           'zope.component',
