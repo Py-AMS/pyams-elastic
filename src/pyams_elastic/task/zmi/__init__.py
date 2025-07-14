@@ -29,8 +29,10 @@ from pyams_form.interfaces.form import IForm, IInnerTabForm
 from pyams_form.interfaces.widget import IObjectWidget
 from pyams_form.subform import InnerAddForm, InnerEditForm
 from pyams_layer.interfaces import IFormLayer, IPyAMSLayer
-from pyams_scheduler.interfaces import ITaskContainer, MANAGE_TASKS_PERMISSION
+from pyams_scheduler.interfaces import MANAGE_TASKS_PERMISSION
+from pyams_scheduler.interfaces.folder import ITaskContainer
 from pyams_scheduler.task.zmi import BaseTaskAddForm, BaseTaskEditForm
+from pyams_scheduler.task.zmi.interfaces import ITaskInnerEditForm
 from pyams_scheduler.zmi import TaskContainerTable
 from pyams_skin.viewlet.menu import MenuItem
 from pyams_utils.adapter import adapter_config
@@ -79,6 +81,9 @@ class ElasticTaskFormInfo(GroupManager):
                 'ams-filename': 'query.json'
             }
             alsoProvides(query, IObjectData)
+        fields = self.widgets.get('output_fields')  # pylint: disable=no-member
+        if fields is not None:
+            fields.rows = 5
         fields = self.widgets.get('log_fields')  # pylint: disable=no-member
         if fields is not None:
             fields.rows = 5
@@ -127,6 +132,7 @@ class ElasticTaskEditForm(BaseTaskEditForm):
 @adapter_config(name='elastic-task-info.form',
                 required=(IElasticTask, IAdminLayer, ElasticTaskEditForm),
                 provides=IInnerTabForm)
+@implementer(ITaskInnerEditForm)
 class ElasticTaskEditFormInfo(ElasticTaskFormInfo, InnerEditForm):
     """Elasticsearch task edit form info"""
 
@@ -205,5 +211,6 @@ class ElasticReindexTaskEditForm(BaseTaskEditForm):
 @adapter_config(name='elastic-reindex-task-info.form',
                 required=(IElasticReindexTask, IAdminLayer, ElasticReindexTaskEditForm),
                 provides=IInnerTabForm)
+@implementer(ITaskInnerEditForm)
 class ElasticReindexTaskEditFormInfo(ElasticReindexTaskFormInfo, InnerEditForm):
     """Elasticsearch reindex task edit form info"""

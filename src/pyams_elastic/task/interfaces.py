@@ -17,12 +17,11 @@ which can be used to handle Elasticsearch regular queries.
 """
 
 from zope.interface import Interface, Invalid, invariant
-from zope.schema import Int, Object, Text, TextLine
+from zope.schema import Bool, Int, Object, Text, TextLine
 
 from pyams_elastic.interfaces import IElasticClientInfo
 from pyams_scheduler.interfaces import ITask
 from pyams_utils.schema import TextLineListField
-
 
 __docformat__ = 'restructuredtext'
 
@@ -75,6 +74,14 @@ class IElasticTaskInfo(Interface):
                 raise Invalid(_("Expected results must be a single positive number, or two "
                                 "positive numbers separated by a dash")) from exc
 
+    output_fields = TextLineListField(title=_("Output fields"),
+                                      description=_("If this task in run into a pipeline, this is the list of "
+                                                    "fields which will be provided to the next task as input "
+                                                    "instead of the raw Elasticsearch query results; you can "
+                                                    "redefine fields names using a syntax like "
+                                                    "\"new.name=some.field.name\""),
+                                      required=False)
+    
     log_fields = TextLineListField(title=_("Log output fields"),
                                    description=_("List of results fields to include in task "
                                                  "log output report"),

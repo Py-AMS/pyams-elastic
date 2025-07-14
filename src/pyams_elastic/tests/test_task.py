@@ -18,7 +18,6 @@ This module provides unit tests for PyAMS scheduler task for Elasticsearch.
 __docformat__ = 'restructuredtext'
 
 import json
-from io import StringIO
 from unittest import TestCase
 
 from zope.interface import Invalid
@@ -30,6 +29,7 @@ from pyams_elastic.task import ElasticReindexTask, ElasticTask
 from pyams_elastic.task.interfaces import IElasticTaskInfo
 from pyams_elastic.tests.data import Base, get_data
 from pyams_scheduler.interfaces.task import TASK_STATUS_ERROR, TASK_STATUS_FAIL, TASK_STATUS_OK
+from pyams_scheduler.task.report import Report
 
 
 class TestElasticTask(TestCase):
@@ -107,7 +107,7 @@ class TestElasticTask(TestCase):
 
         # check for failure
         task_info.servers = ['http://unknown_hostname:9200']
-        report = StringIO()
+        report = Report()
         status, results = task.run(report)
         self.assertEqual(status, TASK_STATUS_FAIL)
         self.assertEqual(results, None)
@@ -116,7 +116,7 @@ class TestElasticTask(TestCase):
         # check for error
         task_info.servers = ['http://elasticsearch:9200']
 
-        report = StringIO()
+        report = Report()
         status, results = task.run(report)
         self.assertEqual(status, TASK_STATUS_ERROR)
 
@@ -129,40 +129,40 @@ class TestElasticTask(TestCase):
         # check for undefined results
         task.expected_results = None
         task.log_fields = ['title', 'missing.field']
-        report = StringIO()
+        report = Report()
         status, results = task.run(report)
         self.assertEqual(status, TASK_STATUS_ERROR)
 
         report.seek(0)
         output = report.getvalue()
-        self.assertIn("expected results: --", output)
-        self.assertIn("query results: 1", output)
+        self.assertIn("Expected results: --", output)
+        self.assertIn("Query results: 1", output)
         report.close()
 
         # check for OK
         task.expected_results = '1'
         task.log_fields = ['title', 'missing.field']
-        report = StringIO()
+        report = Report()
         status, results = task.run(report)
         self.assertEqual(status, TASK_STATUS_OK)
 
         report.seek(0)
         output = report.getvalue()
-        self.assertIn("expected results: 1", output)
-        self.assertIn("query results: 1", output)
+        self.assertIn("Expected results: 1", output)
+        self.assertIn("Query results: 1", output)
         report.close()
 
         # check for range
         task.expected_results = '0-1'
         task.log_fields = ['title', 'missing.other']
-        report = StringIO()
+        report = Report()
         status, results = task.run(report)
         self.assertEqual(status, TASK_STATUS_OK)
 
         report.seek(0)
         output = report.getvalue()
-        self.assertIn("expected results: 0-1", output)
-        self.assertIn("query results: 1", output)
+        self.assertIn("Expected results: 0-1", output)
+        self.assertIn("Query results: 1", output)
         report.close()
 
         client.delete_index()
@@ -222,7 +222,7 @@ class TestElasticTask(TestCase):
 
         # check for source failure
         task_source_info.servers = ['http://unknown_hostname:9200']
-        report = StringIO()
+        report = Report()
         status, results = task.run(report)
         self.assertEqual(status, TASK_STATUS_FAIL)
         self.assertEqual(results, None)
@@ -231,7 +231,7 @@ class TestElasticTask(TestCase):
         # check for target failure
         task_source_info.servers = ['http://elasticsearch:9200']
         task_target_info.servers = ['http://unknown_hostname:9200']
-        report = StringIO()
+        report = Report()
         status, results = task.run(report)
         self.assertEqual(status, TASK_STATUS_FAIL)
         self.assertEqual(results, None)
@@ -240,7 +240,7 @@ class TestElasticTask(TestCase):
         # # check for reindex OK
         task_target_info.servers = ['http://elasticsearch:9200']
 
-        report = StringIO()
+        report = Report()
         status, results = task.run(report)
         report.seek(0)
         output = report.getvalue()

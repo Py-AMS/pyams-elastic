@@ -25,6 +25,9 @@ from elasticsearch.exceptions import TransportError
 from zope.schema.fieldproperty import FieldProperty
 
 from pyams_elastic.client import ElasticClient
+from pyams_scheduler.interfaces.task.pipeline import IPipelineOutput
+from pyams_scheduler.task.pipeline import BasePipelineOutput
+from pyams_utils.adapter import ContextAdapter, adapter_config
 from pyams_utils.dict import DotDict
 from pyams_elastic.task.interfaces import IElasticReindexTask, IElasticReindexTaskInfo, \
     IElasticTask
@@ -54,57 +57,96 @@ class ElasticTask(Task):
     connection = FieldProperty(IElasticTask['connection'])
     query = FieldProperty(IElasticTask['query'])
     expected_results = FieldProperty(IElasticTask['expected_results'])
+    output_fields = FieldProperty(IElasticTask['output_fields'])
     log_fields = FieldProperty(IElasticTask['log_fields'])
 
     def run(self, report, **kwargs):  # pylint: disable=unused-argument,too-many-locals,too-many-branches
-        """Run Elasticsearch query task"""
+        """Run an Elasticsearch query task"""
         try:  # pylint: disable=too-many-nested-blocks
             client = ElasticClient(using=self.connection,
                                    use_transaction=False)
             try:
-                report.write('Elasticsearch query output\n'
-                             '==========================\n')
-                query = json.loads(render_text(self.query))
-                results = client.es.search(index=self.connection.index, **query)
-                hits = DotDict(results['hits'])
-                expected = self.expected_results
-                total = hits.total
-                if isinstance(total, DotDict):
-                    total = total.value
-                report.write(f" - expected results: {expected or '--'}\n")
-                report.write(f" - total results: {total}\n")
-                report.write(f" - query results: {len(hits.hits)}\n")
-                report.write('==========================\n')
-                if expected:
-                    if '-' in expected:
-                        mini, maxi = map(int, expected.split('-'))
-                    else:
-                        mini = maxi = int(expected)
-                    if not mini <= total <= maxi:
-                        if self.log_fields:
-                            for hit in hits.hits:
-                                result = hit['_source']
-                                for field in self.log_fields:
-                                    record = result
-                                    try:
-                                        for attribute in field.split('.'):
-                                            record = record[attribute]
-                                        report.write(f' - {field}: {record}\n')
-                                    except KeyError:
-                                        report.write(f' - {field}: no value\n')
-                                report.write('==========================\n')
+                report.writeln('Elasticsearch query output', prefix='### ')
+                results = []
+                kwargs_params = kwargs.pop('params', {})
+                if isinstance(kwargs_params, dict):
+                    kwargs_params = [kwargs_params]
+                for input_params in kwargs_params:
+                    query = json.loads(render_text(self.query, **input_params))
+                    query_results = client.es.search(index=self.connection.index, **query)
+                    hits = DotDict(query_results['hits'])
+                    expected = self.expected_results
+                    total = hits.total
+                    if isinstance(total, DotDict):
+                        total = total.value
+                    report.writeln(f"Expected results: {expected or '--'}  ")
+                    report.writeln(f"Total results: {total}  ")
+                    report.writeln(f"Query results: {len(hits.hits)}  ")
+                    report.writeln(' ')
+                    if self.output_fields:
+                        query_results = []
+                        for hit in hits.hits:
+                            result = hit['_source']
+                            output = {}
+                            for field in self.output_fields:
+                                record = result
+                                if '=' in field:
+                                    output_name, input_name = field.split('=', 1)
+                                else:
+                                    output_name = input_name = field
+                                try:
+                                    for name in input_name.split('.'):
+                                        record = record[name]
+                                    names = output_name.split('.')
+                                    if len(names) == 1:
+                                        output[names[0]] = record
+                                    else:
+                                        output_item = output.setdefault(names[0], {})
+                                        for name in names[1:-1]:
+                                            output_item = output_item.setdefault(name, {})
+                                        output_item.setdefault(names[-1], record)
+                                except KeyError:
+                                    pass
+                            if output:
+                                query_results.append(output)
+                    if self.log_fields:
+                        for hit in hits.hits:
+                            report.add_padding()
+                            output = []
+                            result = hit['_source']
+                            for field in self.log_fields:
+                                record = result
+                                try:
+                                    for attribute in field.split('.'):
+                                        record = record[attribute]
+                                    output.append(f' {field}: {record}')
+                                except KeyError:
+                                    output.append(f' {field}: no value')
+                            report.write_code('\n'.join(output))
+                            report.remove_padding()
+                    if expected:
+                        if '-' in expected:
+                            mini, maxi = map(int, expected.split('-'))
+                        else:
+                            mini = maxi = int(expected)
+                        if not mini <= total <= maxi:
+                            return TASK_STATUS_ERROR, query_results
+                    elif total > 0:
                         return TASK_STATUS_ERROR, results
-                    return TASK_STATUS_OK, results
-                return TASK_STATUS_ERROR, results
+                    results.extend(query_results)
+                return TASK_STATUS_OK, results
             finally:
                 client.close()
         except TransportError:
-            etype, value, tb = sys.exc_info()  # pylint: disable=invalid-name
-            report.write('\n\n'
-                         'An Elasticsearch error occurred\n'
-                         '===============================\n')
-            report.write(''.join(traceback.format_exception(etype, value, tb)))
+            report.writeln('**An Elasticsearch error occurred**', suffix='\n')
+            report.write_exception(*sys.exc_info())
             return TASK_STATUS_FAIL, None
+
+
+@adapter_config(required=IElasticTask,
+                provides=IPipelineOutput)
+class ElasticTaskPipelineOutput(BasePipelineOutput):
+    """Elasticsearch task pipeline output adapter"""
 
 
 @factory_config(IElasticReindexTask)
@@ -171,11 +213,11 @@ class ElasticReindexTask(Task):
             target = ElasticClient(using=self.target_connection,
                                    use_transaction=False)
             try:
-                report.write('Elasticsearch query output\n'
-                             '==========================\n')
-                report.write(f' - source index: {source.index}\n')
-                report.write(f' - target index: {target.index}\n\n')
-                source_query = json.loads(render_text(self.source_query))
+                report.writeln('Elasticsearch query output', prefix='### ')
+                report.writeln(f' - source index: {source.index}')
+                report.writeln(f' - target index: {target.index}')
+                input_params = kwargs.pop('params', {})
+                source_query = json.loads(render_text(self.source_query, **input_params))
                 source_query['_source'] = list(self.get_source_fields())
                 source_query['size'] = self.page_size
                 if 'sort' not in source_query:
@@ -199,17 +241,14 @@ class ElasticReindexTask(Task):
                         last_sort = results.hits.hits[-1].sort
                     index_count += actions
                     for error in errors:
-                        report.write(f' - indexing error: {error}\n')
-                report.write(f' - total source records: {source_count}\n')
-                report.write(f' - total re-indexed records: {index_count}\n\n')
+                        report.writeln(f' - indexing error: {error}')
+                report.writeln(f' - total source records: {source_count}')
+                report.writeln(f' - total re-indexed records: {index_count}')
                 return TASK_STATUS_OK, (source_count, index_count)
             finally:
                 source.close()
                 target.close()
         except TransportError:
-            etype, value, tb = sys.exc_info()  # pylint: disable=invalid-name
-            report.write('\n\n'
-                         'An Elasticsearch error occurred\n'
-                         '===============================\n')
-            report.write(''.join(traceback.format_exception(etype, value, tb)))
+            report.writeln('**An Elasticsearch error occurred**', suffix='\n')
+            report.write_exception(*sys.exc_info())
             return TASK_STATUS_FAIL, None

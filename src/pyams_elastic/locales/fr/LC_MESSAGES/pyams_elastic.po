@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE 1.0\n"
-"POT-Creation-Date: 2023-12-09 01:57+0100\n"
+"POT-Creation-Date: 2025-06-29 20:25+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -130,6 +130,14 @@ msgstr ""
 "Si une requête échoue à cause d'un délai d'attente dépassé, vous pouvez "
 "indiquer le nombre de nouvelles tentatives qui pourront être effectuées"
 
+#: src/pyams_elastic/task/__init__.py:54
+msgid "Elasticsearch query"
+msgstr "Requête Elasticsearch"
+
+#: src/pyams_elastic/task/__init__.py:165
+msgid "Elasticsearch re-indexer"
+msgstr "Ré-indexation Elasticsearch"
+
 #: src/pyams_elastic/task/interfaces.py:43
 msgid "Elasticsearch connection"
 msgstr "Connexion Elasticsearch"
@@ -139,7 +147,7 @@ msgid "Query"
 msgstr "Requête"
 
 #: src/pyams_elastic/task/interfaces.py:48
-#: src/pyams_elastic/task/interfaces.py:104
+#: src/pyams_elastic/task/interfaces.py:112
 msgid ""
 "Complete Elasticsearch query, in JSON format; you can include dynamic "
 "fragments into your JSON code using PyAMS text renderers rules (see "
@@ -147,7 +155,10 @@ msgid ""
 msgstr ""
 "Indiquez ici le contenu de la requête Elasticsearch, au format JSON ; vous "
 "pouvez intégrer des éléments dynamiques dans le code JSON en appliquant les "
-"règles des outils de formatage de texte proposés par PyAMS (Cf documentation)"
+"règles des outils de formatage de texte proposés par PyAMS (Cf documentation) ; "
+"dans le cas où cette tâche est exécutée au sein d'un pipeline, vous pouvez "
+"également intégrer des paramètres d'entrée sous la forme "
+"\"${{param:nom_du_parametre}}\""
 
 #: src/pyams_elastic/task/interfaces.py:53
 msgid "Expected results count"
@@ -175,28 +186,45 @@ msgstr ""
 "un intervalle composé de deux nombres entiers séparés par un tiret"
 
 #: src/pyams_elastic/task/interfaces.py:78
-msgid "Log output fields"
-msgstr "Attributs du rapport d'erreur"
+msgid "Output fields"
+msgstr "Attributs en sortie"
 
 #: src/pyams_elastic/task/interfaces.py:79
+msgid ""
+"If this task in run into a pipeline, this is the list of fields which will "
+"be provided to the next task as input instead of the raw Elasticsearch query "
+"results; you can redefine fields names using a syntax like \"new.name=some."
+"field.name\""
+msgstr ""
+"Si cette tâche est exécutée au sein d'un pipeline, ceci est la liste des champs "
+"qui seront extraits du résultat de la requête et transmis comme paramètres d'entrée "
+"à la tâche suivante ; si cette liste est laissée vide, c'est le résultat brut de la "
+"requête qui sera utilisé ; vous pouvez renommer un champ en utilisant la syntaxe "
+"\"nouveau.champ=nom.ancien.champ\""
+
+#: src/pyams_elastic/task/interfaces.py:86
+msgid "Log output fields"
+msgstr "Attributs du rapport d'exécution"
+
+#: src/pyams_elastic/task/interfaces.py:87
 msgid "List of results fields to include in task log output report"
 msgstr ""
-"Liste des champs présents dans le rapport d'erreur ; n'oubliez pas "
-"d'intégrer ces champs dans la liste des champs renvoyés par la requête !"
+"Liste des champs présents dans le rapport d'exécution ; ATTENTION !, n'oubliez pas "
+"d'intégrer ces champs si nécessaire dans la liste des champs renvoyés par la requête !"
 
-#: src/pyams_elastic/task/interfaces.py:99
+#: src/pyams_elastic/task/interfaces.py:107
 msgid "Source connection"
 msgstr "Connexion source"
 
-#: src/pyams_elastic/task/interfaces.py:103
+#: src/pyams_elastic/task/interfaces.py:111
 msgid "Source query"
 msgstr "Requête source"
 
-#: src/pyams_elastic/task/interfaces.py:109
+#: src/pyams_elastic/task/interfaces.py:117
 msgid "Source fields"
 msgstr "Attributs source"
 
-#: src/pyams_elastic/task/interfaces.py:110
+#: src/pyams_elastic/task/interfaces.py:118
 msgid ""
 "List of fields extracted from source query results which will be parsed and "
 "inserted into target index"
@@ -207,39 +235,31 @@ msgstr ""
 "'target_name=source.name'. Si le nom de l'attribut dans la source correspond "
 "à un objet, ce sont tous les attributs de cet objet qui seront repris."
 
-#: src/pyams_elastic/task/interfaces.py:115
+#: src/pyams_elastic/task/interfaces.py:123
 msgid "Page size"
 msgstr "Taille de page"
 
-#: src/pyams_elastic/task/interfaces.py:116
+#: src/pyams_elastic/task/interfaces.py:124
 msgid "Maximum number of hits returned in a single query"
 msgstr "Nombre maximum d'éléments retournés par une requête"
 
-#: src/pyams_elastic/task/interfaces.py:121
+#: src/pyams_elastic/task/interfaces.py:129
 msgid "Target connection"
 msgstr "Connexion cible"
 
-#: src/pyams_elastic/task/__init__.py:51
-msgid "Elasticsearch query"
-msgstr "Requête Elasticsearch"
-
-#: src/pyams_elastic/task/__init__.py:124
-msgid "Elasticsearch re-indexer"
-msgstr "Ré-indexation Elasticsearch"
-
-#: src/pyams_elastic/task/zmi/__init__.py:69
+#: src/pyams_elastic/task/zmi/__init__.py:70
 msgid "Elasticsearch task settings"
 msgstr "Requête Elasticsearch"
 
-#: src/pyams_elastic/task/zmi/__init__.py:95
+#: src/pyams_elastic/task/zmi/__init__.py:99
 msgid "Add Elasticsearch query..."
 msgstr "Requête Elasticsearch"
 
-#: src/pyams_elastic/task/zmi/__init__.py:147
+#: src/pyams_elastic/task/zmi/__init__.py:152
 msgid "Elasticsearch reindex task settings"
 msgstr "Ré-indexation Elasticsearch"
 
-#: src/pyams_elastic/task/zmi/__init__.py:173
+#: src/pyams_elastic/task/zmi/__init__.py:178
 msgid "Add Elasticsearch reindex..."
 msgstr "Ré-indexation Elasticsearch"
 
