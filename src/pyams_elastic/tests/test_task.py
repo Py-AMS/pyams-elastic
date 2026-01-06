@@ -104,6 +104,7 @@ class TestElasticTask(TestCase):
         }'''
         task.expected_results = '8'
         task.log_fields = ['title', 'missing.field']
+        task.output_fields = ['title', 'missing.field']
 
         # check for failure
         task_info.servers = ['http://unknown_hostname:9200']
