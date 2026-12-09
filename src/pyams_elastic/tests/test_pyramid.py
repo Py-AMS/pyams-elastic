@@ -80,6 +80,7 @@ def make_app():
     config = Configurator(settings=settings)
     config.include('pyramid_tm')
     config.include('cornice')
+    config.include('cornice_swagger')
     config.include('pyams_utils')
     config.include('pyams_elastic')
 

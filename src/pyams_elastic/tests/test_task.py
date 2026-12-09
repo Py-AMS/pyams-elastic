@@ -20,16 +20,46 @@ __docformat__ = 'restructuredtext'
 import json
 from unittest import TestCase
 
+from pyramid.config import Configurator
+from webtest import TestApp
 from zope.interface import Invalid
 from zope.schema._bootstrapinterfaces import WrongType
 
 from pyams_elastic.client import ElasticClient, ElasticClientInfo
-from pyams_utils.dict import DotDict
+from pyams_elastic.include import get_client
 from pyams_elastic.task import ElasticReindexTask, ElasticTask
 from pyams_elastic.task.interfaces import IElasticTaskInfo
 from pyams_elastic.tests.data import Base, get_data
 from pyams_scheduler.interfaces.task import TASK_STATUS_ERROR, TASK_STATUS_FAIL, TASK_STATUS_OK
 from pyams_scheduler.task.report import Report
+from pyams_utils.dict import DotDict
+
+
+def make_app():
+    settings = {
+        'pyams_elastic.index': 'pyams_elastic_tests_app',
+        'pyams_elastic.servers': ['http://elasticsearch:9200'],
+    }
+    config = Configurator(settings=settings)
+    config.include('pyramid_tm')
+    config.include('cornice')
+    config.include('cornice_swagger')
+    config.include('pyams_utils')
+    config.include('pyams_elastic')
+
+    return config.make_wsgi_app()
+
+
+class PyramidTestLayer:
+
+    @classmethod
+    def setUp(cls):
+        cls.app = TestApp(make_app())
+
+    @classmethod
+    def tearDown(cls):
+        client = get_client(cls.app.app)
+        client.delete_index()
 
 
 class TestElasticTask(TestCase):

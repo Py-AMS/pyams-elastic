@@ -1,6 +1,10 @@
 Changelog
 =========
 
+3.0.4
+-----
+ - updated Pyramid and task tests
+
 3.0.3
 -----
  - updated Elasticsearch version in Gitlab-CI
