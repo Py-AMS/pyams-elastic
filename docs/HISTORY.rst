@@ -1,6 +1,10 @@
 Changelog
 =========
 
+3.0.0
+-----
+ - updated Python support for versions 3.9 to 3.12
+
 2.1.1
 -----
  - updated tests

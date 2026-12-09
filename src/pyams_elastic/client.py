@@ -15,8 +15,6 @@
 This module defines the main Elasticsearch client class.
 """
 
-__docformat__ = 'restructuredtext'
-
 import logging
 from pprint import pformat
 
@@ -27,13 +25,16 @@ from zope.component import getAdapters
 from zope.interface import implementer
 from zope.schema.fieldproperty import FieldProperty
 
-from pyams_elastic.interfaces import IElasticClient, IElasticClientInfo, IElasticMapping, \
+from pyams_elastic.interfaces import IElasticClient, IElasticClientBaseInfo, IElasticClientInfo, IElasticMapping, \
     IElasticMappingExtension
 from pyams_elastic.query import ElasticQuery
 from pyams_utils.dict import DotDict
 from pyams_utils.factory import factory_config
 from pyams_utils.text import render_text
 from pyams_utils.transaction import TransactionClient, transactional
+
+__docformat__ = 'restructuredtext'
+
 
 LOGGER = logging.getLogger('PyAMS (elastic)')
 
@@ -80,9 +81,8 @@ CREATE_INDEX_SETTINGS.update({
 })
 
 
-@factory_config(IElasticClientInfo)
-@implementer(IElasticClientInfo)
-class ElasticClientInfo(Persistent):
+@factory_config(IElasticClientBaseInfo)
+class ElasticClientBaseInfo(Persistent):
     """Elasticsearch client connection info"""
 
     servers = FieldProperty(IElasticClientInfo['servers'])
@@ -94,7 +94,6 @@ class ElasticClientInfo(Persistent):
     ca_certs = FieldProperty(IElasticClientInfo['ca_certs'])
     client_cert = FieldProperty(IElasticClientInfo['client_cert'])
     client_key = FieldProperty(IElasticClientInfo['client_key'])
-    index = FieldProperty(IElasticClientInfo['index'])
     timeout = FieldProperty(IElasticClientInfo['timeout'])
     timeout_retries = FieldProperty(IElasticClientInfo['timeout_retries'])
 
@@ -118,6 +117,13 @@ class ElasticClientInfo(Persistent):
                              request_timeout=self.timeout,
                              retry_on_timeout=self.timeout_retries > 0,
                              max_retries=self.timeout_retries)
+
+
+@factory_config(IElasticClientInfo)
+class ElasticClientInfo(ElasticClientBaseInfo):
+    """Elasticsearch client connection info"""
+    
+    index = FieldProperty(IElasticClientInfo['index'])
 
 
 @implementer(IElasticClient)

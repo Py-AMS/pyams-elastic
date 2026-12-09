@@ -64,10 +64,10 @@ def index_view(request):
 
 def add_view(request):
     es_client = get_client(request)
-    for s in request.params['description'].split(', '):
+    for s in request.get_param('description').split(', '):
         todo = Todo(description=s)
         es_client.index_object(todo)
-    if request.params.get('fail_after_index'):
+    if request.get_param('fail_after_index'):
         raise RuntimeError('fail!')
     return HTTPFound(location=request.route_url('index'))
 

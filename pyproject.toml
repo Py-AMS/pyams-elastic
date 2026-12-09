@@ -1,0 +1,98 @@
+#
+# Copyright (c) 2015-2019 Thierry Florac <tflorac AT ulthar.net>
+# All Rights Reserved.
+#
+# This software is subject to the provisions of the Zope Public License,
+# Version 2.1 (ZPL).  A copy of the ZPL should accompany this distribution.
+# THIS SOFTWARE IS PROVIDED "AS IS" AND ANY AND ALL EXPRESS OR IMPLIED
+# WARRANTIES ARE DISCLAIMED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+# WARRANTIES OF TITLE, MERCHANTABILITY, AGAINST INFRINGEMENT, AND FITNESS
+# FOR A PARTICULAR PURPOSE.
+#
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyams_elastic"
+dynamic = ["version"]
+description = "PyAMS integration package for Elasticsearch"
+readme = {file = "docs/README.rst", content-type = "text/x-rst"}
+license = {text = "ZPL"}
+authors = [
+    {name = "Thierry Florac", email = "tflorac@ulthar.net"},
+]
+keywords = ["Pyramid", "PyAMS"]
+classifiers = [
+    "License :: OSI Approved :: Zope Public License",
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python",
+    "Framework :: Pyramid",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+requires-python = ">=3.9"
+dependencies = [
+    "elasticsearch",
+    "elasticsearch_dsl",
+    "persistent",
+    "pyams_form",
+    "pyams_layer",
+    "pyams_scheduler",
+    "pyams_skin",
+    "pyams_utils >= 2.7.6",
+    "pyams_viewlet",
+    "pyramid",
+    "transaction",
+    "zope.component",
+    "zope.interface",
+    "zope.schema",
+]
+
+[project.optional-dependencies]
+test = [
+    "sqlalchemy",
+    "pyams_scheduler >= 2.7.0",
+    "pyams_zmi",
+    "pyramid_tm",
+    "pyramid_zcml",
+    "webtest",
+    "zope.exceptions",
+    "zope.testrunner",
+]
+
+[project.urls]
+Homepage = "https://pyams.readthedocs.io"
+
+[tool.hatch.build.targets.wheel]
+sources = ["src"]
+packages = ["src/pyams_elastic"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/",
+    "docs/",
+    "MANIFEST.in",
+]
+
+[tool.hatch.build]
+include = [
+    "*.zcml",
+    "*.txt",
+    "*.pt",
+    "*.pot",
+    "*.po",
+    "*.mo",
+    "*.png",
+    "*.gif",
+    "*.jpeg",
+    "*.jpg",
+    "*.css",
+    "*.js",
+]
+exclude = [
+    "*~",
+]
+
+[tool.hatch.version]
+source = "vcs"

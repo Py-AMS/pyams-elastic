@@ -29,7 +29,8 @@ from pyams_scheduler.interfaces.task.pipeline import IPipelineOutput
 from pyams_scheduler.task.pipeline import BasePipelineOutput
 from pyams_utils.adapter import ContextAdapter, adapter_config
 from pyams_utils.dict import DotDict
-from pyams_elastic.task.interfaces import IElasticReindexTask, IElasticReindexTaskInfo, \
+from pyams_elastic.task.interfaces import ELASTIC_REINDEX_TASK_ICON_CLASS, ELASTIC_TASK_ICON_CLASS, IElasticReindexTask, \
+    IElasticReindexTaskInfo, \
     IElasticTask
 from pyams_scheduler.interfaces.task import TASK_STATUS_ERROR, TASK_STATUS_FAIL, TASK_STATUS_OK
 from pyams_scheduler.task import Task
@@ -52,7 +53,7 @@ class ElasticTask(Task):
     """
 
     label = _("Elasticsearch query")
-    icon_class = 'fab fa-searchengin'
+    icon_class = ELASTIC_TASK_ICON_CLASS
 
     connection = FieldProperty(IElasticTask['connection'])
     query = FieldProperty(IElasticTask['query'])
@@ -164,7 +165,7 @@ class ElasticReindexTask(Task):
     """
 
     label = _("Elasticsearch re-indexer")
-    icon_class = 'fas fa-code-merge'
+    icon_class = ELASTIC_REINDEX_TASK_ICON_CLASS
 
     source_connection = FieldProperty(IElasticReindexTask['source_connection'])
     source_query = FieldProperty(IElasticReindexTask['source_query'])

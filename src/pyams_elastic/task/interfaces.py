@@ -32,6 +32,9 @@ from pyams_elastic import _  # pylint: disable=ungrouped-imports
 # Base Elasticsearch task
 #
 
+ELASTIC_TASK_ICON_CLASS = 'fab fa-searchengin'
+
+
 class IElasticTaskInfo(Interface):
     """Elasticsearch scheduler task interface
 
@@ -95,6 +98,9 @@ class IElasticTask(ITask, IElasticTaskInfo):
 #
 # Elasticsearch reindex task
 #
+
+ELASTIC_REINDEX_TASK_ICON_CLASS = 'fab fa-code-merge'
+
 
 class IElasticReindexTaskInfo(Interface):
     """Elasticsearch reindex scheduler task interface

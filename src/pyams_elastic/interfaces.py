@@ -15,23 +15,24 @@
 This module defines mail package interfaces.
 """
 
-from zope.interface import Attribute, Interface, Invalid, invariant
-from zope.schema import Bool, Float, Int, Password, TextLine, Tuple
-
+from zope.interface import Interface, Invalid, invariant
+from zope.schema import Bool, Float, Int, Password, TextLine
 from pyams_utils.schema import TextLineListField
+
+__docformat__ = 'restructuredtext'
 
 from pyams_elastic import _
 
 
-class IElasticClientInfo(Interface):
-    """Elasticsearch client information interface"""
+class IElasticClientBaseInfo(Interface):
+    """Elasticsearch client base information interface"""
 
     servers = TextLineListField(title=_("Hosts"),
                                 description=_("Newline separated list of Elasticsearch servers "
                                               "URLs, including protocol"),
                                 required=False)
 
-    cloud_id = TextLine(title=_("Cloud ID"),
+    cloud_id = Password(title=_("Cloud ID"),
                         description=_("Elasticsearch cloud identifier"),
                         required=False)
 
@@ -41,11 +42,11 @@ class IElasticClientInfo(Interface):
         if not (self.servers or self.cloud_id):
             raise Invalid(_("Either hosts or cloud ID must be specified!"))
 
-    api_key = TextLine(title=_("API key"),
+    api_key = Password(title=_("API key"),
                        description=_("API key and secret, separated by ':'"),
                        required=False)
 
-    basic_auth = TextLine(title=_("Basic authentication"),
+    basic_auth = Password(title=_("Basic authentication"),
                           description=_("Username and password used for basic authentication, "
                                         "separated by ':'"),
                           required=False)
@@ -56,7 +57,7 @@ class IElasticClientInfo(Interface):
 
     verify_certs = Bool(title=_("Verify certificates?"),
                         description=_("If 'no', SSL certificates will not be verified"),
-                        required=True,
+                        required=False,
                         default=True)
 
     ca_certs = TextLine(title=_("CA certificates"),
@@ -72,10 +73,6 @@ class IElasticClientInfo(Interface):
                                         "included with client certificate"),
                           required=False)
 
-    index = TextLine(title=_("Index name"),
-                     description=_("Elasticsearch index name or pattern"),
-                     required=True)
-
     timeout = Float(title=_("Timeout"),
                     description=_("Request timeout, in seconds"),
                     required=True,
@@ -86,6 +83,14 @@ class IElasticClientInfo(Interface):
                                         "if a timeout occurs; setting this to 0 disable retries"),
                           required=False,
                           default=0)
+
+
+class IElasticClientInfo(IElasticClientBaseInfo):
+    """Elasticsearch client interface"""
+
+    index = TextLine(title=_("Index name"),
+                     description=_("Elasticsearch index name or pattern"),
+                     required=True)
 
 
 class IElasticClient(IElasticClientInfo):

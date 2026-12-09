@@ -17,9 +17,9 @@ This module provides management components for Elasticsearch tasks.
 
 from zope.interface import Interface, alsoProvides, implementer
 
-from pyams_elastic.client import ElasticClientInfo
 from pyams_elastic.interfaces import IElasticClientInfo
-from pyams_elastic.task import ElasticReindexTask, ElasticTask, IElasticReindexTaskInfo
+from pyams_elastic.task import ELASTIC_REINDEX_TASK_ICON_CLASS, ELASTIC_TASK_ICON_CLASS, ElasticReindexTask, \
+    ElasticTask, IElasticReindexTaskInfo
 from pyams_elastic.task.interfaces import IElasticReindexTask, IElasticTask, IElasticTaskInfo
 from pyams_form.ajax import ajax_form_config
 from pyams_form.field import Fields
@@ -33,10 +33,10 @@ from pyams_scheduler.interfaces import MANAGE_TASKS_PERMISSION
 from pyams_scheduler.interfaces.folder import ITaskContainer
 from pyams_scheduler.task.zmi import BaseTaskAddForm, BaseTaskEditForm
 from pyams_scheduler.task.zmi.interfaces import ITaskInnerEditForm
-from pyams_scheduler.zmi import TaskContainerTable
+from pyams_scheduler.zmi.interfaces import ITaskContainerView
 from pyams_skin.viewlet.menu import MenuItem
 from pyams_utils.adapter import adapter_config
-from pyams_utils.factory import get_interface_name
+from pyams_utils.factory import get_interface_name, get_object_factory
 from pyams_utils.interfaces.data import IObjectData
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.interfaces import IAdminLayer
@@ -52,7 +52,7 @@ from pyams_elastic import _  # pylint: disable=ungrouped-imports
                 provides=IObjectFactory)
 def elastic_connection_factory(*args, **kwargs):  # pylint: disable=unused-argument
     """Elasticsearch connection object factory"""
-    return ElasticClientInfo
+    return get_object_factory(IElasticClientInfo)
 
 
 #
@@ -90,13 +90,15 @@ class ElasticTaskFormInfo(GroupManager):
 
 
 @viewlet_config(name='add-elastic-task.menu',
-                context=ITaskContainer, layer=IAdminLayer, view=TaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=110,
                 permission=MANAGE_TASKS_PERMISSION)
 class ElasticTaskAddMenu(MenuItem):
     """Elasticsearch task add menu"""
 
     label = _("Add Elasticsearch query...")
+    icon_class = ELASTIC_TASK_ICON_CLASS
+
     href = 'add-elastic-task.html'
     modal_target = True
 
@@ -169,13 +171,15 @@ class ElasticReindexTaskFormInfo(GroupManager):
 
 
 @viewlet_config(name='add-elastic-reindex-task.menu',
-                context=ITaskContainer, layer=IAdminLayer, view=TaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=115,
                 permission=MANAGE_TASKS_PERMISSION)
 class ElasticReindexTaskAddMenu(MenuItem):
     """Elasticsearch reindex task add menu"""
 
     label = _("Add Elasticsearch reindex...")
+    icon_class = ELASTIC_REINDEX_TASK_ICON_CLASS
+
     href = 'add-elastic-reindex-task.html'
     modal_target = True
 
