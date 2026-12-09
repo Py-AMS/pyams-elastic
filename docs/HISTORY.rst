@@ -1,6 +1,10 @@
 Changelog
 =========
 
+3.0.3
+-----
+ - updated Elasticsearch version in Gitlab-CI
+
 3.0.2
 -----
  - updated Gitlab-CI
