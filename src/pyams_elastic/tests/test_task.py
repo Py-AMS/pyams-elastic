@@ -36,11 +36,7 @@ from pyams_utils.dict import DotDict
 
 
 def make_app():
-    settings = {
-        'pyams_elastic.index': 'pyams_elastic_tests_app',
-        'pyams_elastic.servers': ['http://elasticsearch:9200'],
-    }
-    config = Configurator(settings=settings)
+    config = Configurator()
     config.include('pyramid_tm')
     config.include('cornice')
     config.include('cornice_swagger')
@@ -55,11 +51,6 @@ class PyramidTestLayer:
     @classmethod
     def setUp(cls):
         cls.app = TestApp(make_app())
-
-    @classmethod
-    def tearDown(cls):
-        client = get_client(cls.app.app)
-        client.delete_index()
 
 
 class TestElasticTask(TestCase):
