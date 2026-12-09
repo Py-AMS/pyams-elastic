@@ -1,6 +1,10 @@
 Changelog
 =========
 
+3.0.5
+-----
+ - updated task tests
+
 3.0.4
 -----
  - updated Pyramid and task tests

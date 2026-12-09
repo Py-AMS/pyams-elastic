@@ -64,6 +64,8 @@ class PyramidTestLayer:
 
 class TestElasticTask(TestCase):
 
+    layer = PyramidTestLayer
+
     def test_schema(self):
         task = ElasticTask()
         IElasticTaskInfo.validateInvariants(task)
