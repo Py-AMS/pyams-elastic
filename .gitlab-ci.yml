@@ -62,7 +62,7 @@ test-python:
     needs: []
     # Elasticsearch server required by the tests.
     services:
-        - name: docker.elastic.co/elasticsearch/elasticsearch:8.
+        - name: docker.elastic.co/elasticsearch/elasticsearch:8.19.x
           alias: elasticsearch
           command: ["bin/elasticsearch", "-Expack.security.enabled=false", "-Ediscovery.type=single-node"]
     cache:
